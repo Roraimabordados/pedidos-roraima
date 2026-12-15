@@ -150,6 +150,18 @@
   @media (max-width:700px){ .ct-form{grid-template-columns:1fr 1fr;} .ct-tabla{font-size:12px;} }
   .tab-btn[data-tab="cotiz"]{background:#D6E9FF; color:#0B4F9E; font-weight:700;}
   .tab-btn[data-tab="cotiz"].active{background:#1565C0; color:#fff;}
+  /* ---------- Cotización formal ---------- */
+  .cf-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-bottom:12px;}
+  .cf-grid .cf-w2{grid-column:span 2;} .cf-grid .cf-w4{grid-column:1 / -1;}
+  .cf-grid label{display:block; font-size:12px; font-weight:600; margin-bottom:3px; color:var(--ink-soft);}
+  .cf-grid input, .cf-grid select, .cf-grid textarea{width:100%; padding:9px 10px; border:1px solid var(--line); border-radius:8px; font-size:14px; font-family:inherit; background:#fff;}
+  .cf-grid textarea{min-height:56px; resize:vertical;}
+  .cf-sec{font-size:13px; font-weight:700; color:#0B4F9E; margin:6px 0 8px;}
+  .cf-acts{display:flex; gap:10px; flex-wrap:wrap; margin-top:12px;}
+  .cf-acts button{padding:10px 16px; border-radius:8px; border:1px solid #1565C0; background:#fff; color:#0B4F9E; font-weight:700; cursor:pointer;}
+  .cf-acts .cf-main{background:#1565C0; color:#fff;}
+  .cz-num{font-size:11px; font-weight:700; color:#0B4F9E; background:#E3F0FF; border-radius:6px; padding:1px 6px; margin-right:6px;}
+  @media (max-width:700px){ .cf-grid{grid-template-columns:1fr 1fr;} .cf-grid .cf-w2{grid-column:1 / -1;} }
   #panel-cotiz{background:linear-gradient(#E3F0FF,#F3F8FF);}
   #panel-cotiz .form-card{border:2px solid #1565C0; border-left:8px solid #1565C0; background:#fff;}
   #panel-cotiz .form-title{color:#0B4F9E; font-weight:700;}
@@ -341,6 +353,7 @@
   .capacity-row .cap-remaining{text-align:right; font-size:11px; font-weight:600; color:var(--brand-green); white-space:nowrap;}
   .capacity-row.near .cap-remaining{color:var(--ready);}
   .capacity-row.full .cap-remaining{color:var(--brand-green); font-weight:600;}
+  .capacity-row .cap-hechas{color:#1E6B3A; font-weight:700;}
   .capacity-hint{font-size:12px; margin-top:4px; padding:6px 8px; border-radius:6px;}
   .capacity-hint.ok{color:var(--income); background:var(--income-bg);}
   .capacity-hint.near{color:var(--ready); background:var(--ready-bg);}
@@ -656,6 +669,7 @@
         <select id="baseFecha" title="Con qué fecha se agrupan los pedidos">
           <option value="promesa">según fecha de entrega</option>
           <option value="recibido">según fecha de recibido</option>
+          <option value="entrega">según fecha entregado (ingresos)</option>
         </select>
         <div class="pipe-nav" id="pipeNav">
           <button type="button" id="pipeIzq" aria-label="Anterior">◀</button>
@@ -675,6 +689,36 @@
     </div>
 
     <div class="tab-panel" id="panel-cotiz">
+      <div class="form-card" id="cfCard">
+        <p class="form-title">Cotizaci&oacute;n formal (PDF)</p>
+        <div class="cf-sec">Datos del cliente</div>
+        <div class="cf-grid">
+          <div><label>Tipo de documento</label><select id="cfTipo">
+            <option value="NIT">NIT</option><option value="CC">C&eacute;dula de ciudadan&iacute;a</option><option value="CE">C&eacute;dula de extranjer&iacute;a</option>
+            <option value="PPT">PPT</option><option value="Pasaporte">Pasaporte</option><option value="TI">Tarjeta de identidad</option><option value="Otro">Otro</option></select></div>
+          <div><label>N&uacute;mero de documento</label><input id="cfDoc" placeholder="Ej. 900.123.456-7" /></div>
+          <div class="cf-w2"><label>Nombre o raz&oacute;n social *</label><input id="cfNombre" placeholder="Ej. Cl&iacute;nica San Rafael S.A.S." /></div>
+          <div><label>Persona de contacto</label><input id="cfContacto" placeholder="Nombre de quien solicita" /></div>
+          <div><label>Celular</label><input id="cfCel" inputmode="tel" placeholder="300 000 0000" /></div>
+          <div class="cf-w2"><label>Correo</label><input id="cfCorreo" type="email" placeholder="compras@empresa.com" /></div>
+          <div class="cf-w2"><label>Direcci&oacute;n</label><input id="cfDir" /></div>
+          <div class="cf-w2"><label>Ciudad</label><input id="cfCiudad" placeholder="Medell&iacute;n" /></div>
+        </div>
+        <div class="items-box" id="cfItemsBox"></div>
+        <div class="cf-sec" style="margin-top:12px;">Condiciones</div>
+        <div class="cf-grid">
+          <div><label>V&aacute;lida por (d&iacute;as)</label><input id="cfValidez" type="number" min="1" value="15" /></div>
+          <div class="cf-w2"><label>Tiempo de entrega</label><input id="cfEntrega" placeholder="Ej. 8 d&iacute;as h&aacute;biles despu&eacute;s de aprobar el dise&ntilde;o" /></div>
+          <div><label>Forma de pago</label><input id="cfPago" placeholder="Ej. 50% anticipo, saldo al entregar" /></div>
+          <div class="cf-w4"><label>Observaciones</label><textarea id="cfObs" placeholder="Ej. Incluye digitalizaci&oacute;n del logo. Colores sujetos a aprobaci&oacute;n de muestra."></textarea></div>
+        </div>
+        <div class="cf-acts">
+          <button type="button" class="cf-main" id="cfGenerar">Guardar y generar PDF</button>
+          <button type="button" id="cfLimpiar">Limpiar formulario</button>
+        </div>
+        <p class="form-error" id="cfError">Escribe el nombre o raz&oacute;n social y al menos una l&iacute;nea con cantidad y valor.</p>
+        <p class="muted" style="font-size:12px; margin:8px 0 0;">Queda guardada abajo en &ldquo;Por seguimiento&rdquo;, con su n&uacute;mero, para escribirle al cliente y volver a imprimirla.</p>
+      </div>
       <div class="form-card">
         <p class="form-title">Anotar cotización enviada</p>
         <div class="cz-form">
@@ -746,8 +790,12 @@
         <span>Cliente</span><span>Recibo</span><span>Entrega real</span><span>Recibido</span><span></span>
       </div>
       <div id="historyList"></div>
-      <div class="hist-total">
-        <span class="hist-total-label">Total recibido en este período</span>
+      <div class="hist-total" style="background:#E4F4E8;">
+        <span class="hist-total-label" style="color:#1E6B3A;">Ingreso por pedidos entregados en este período</span>
+        <span class="hist-total-value" id="histTotalValor" style="color:#1E6B3A;">$0</span>
+      </div>
+      <div class="hist-total" style="margin-top:8px;">
+        <span class="hist-total-label">Total cobrado de esos pedidos</span>
         <span class="hist-total-value" id="histTotal">$0</span>
       </div>
       <div class="hist-total" style="background:var(--gold-light); margin-top:8px;">
@@ -979,6 +1027,7 @@ function paymentBadge(p){
   if(p.estadoPago === 'abona') return `<span class="badge pay-partial">Abona ${fmt(p.montoAbonado)} &middot; resta ${fmt(restante(p))}</span>`;
   return `<span class="badge pay-pending">Pago pendiente</span>`;
 }
+// Carga del día = TODOS los pedidos prometidos para esa fecha (pendientes y ya entregados)
 function cargaPorFecha(fecha, excludeId){
   return pedidos
     .filter(p => p.fechaPromesa === fecha && p.id !== excludeId)
@@ -997,7 +1046,8 @@ function renderCapacityPanel(previewDate, previewCantidad){
   previewCantidad = previewCantidad || 0;
   const list = document.getElementById('capacityList');
   const today = todayStr();
-  const dateSet = new Set(pedidos.filter(p => !p.entregado && p.fechaPromesa && p.fechaPromesa >= today).map(p => p.fechaPromesa));
+  // Se incluyen también los pedidos ya entregados: la carga del día no baja al marcar "Entregado"
+  const dateSet = new Set(pedidos.filter(p => p.fechaPromesa && p.fechaPromesa >= today).map(p => p.fechaPromesa));
   if(previewDate && previewDate >= today) dateSet.add(previewDate);
   const dates = [...dateSet].sort();
   if(dates.length === 0){
@@ -1016,6 +1066,8 @@ function renderCapacityPanel(previewDate, previewCantidad){
     else if(total >= metaDiaria * 0.8) cls = 'near';
     const faltan = metaDiaria - total;
     const faltanTexto = faltan <= 0 ? '¡Meta llena!' : `Faltan ${faltan}`;
+    const hechas = pedidos.filter(p => p.entregado && p.fechaPromesa === ds).reduce((s,p) => s + (Number(p.cantidad)||0), 0);
+    const hechasTexto = hechas > 0 ? ` <span class="cap-hechas">&middot; ✓ ${hechas} entregadas</span>` : '';
     const previewTag = extra > 0 ? ` <span class="cap-preview-tag">+${extra} nuevo</span>` : '';
     return `<div class="capacity-row ${cls}">
       <span class="cap-date">${ds}${previewTag}</span>
@@ -1024,7 +1076,7 @@ function renderCapacityPanel(previewDate, previewCantidad){
         ${extra > 0 ? `<span class="capacity-bar-preview" style="width:${extraPct}%; left:${basePct}%;"></span>` : ''}
       </span>
       <span class="cap-count">${total}/${metaDiaria}</span>
-      <span class="cap-remaining">${faltanTexto}</span>
+      <span class="cap-remaining">${faltanTexto}${hechasTexto}</span>
     </div>`;
   }).join('');
 
@@ -1176,7 +1228,7 @@ try{
   vistaBase = localStorage.getItem('roraima-ui-base') || 'promesa';
 }catch(e){}
 if(!['lista','dia','semana','mes','anio'].includes(vistaModo)) vistaModo = 'dia';
-if(!['promesa','recibido'].includes(vistaBase)) vistaBase = 'promesa';
+if(!['promesa','recibido','entrega'].includes(vistaBase)) vistaBase = 'promesa';
 
 function parseDia(s){ const a = s.split('-').map(Number); return new Date(a[0], a[1]-1, a[2]); }
 function ymdDe(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
@@ -1217,7 +1269,14 @@ function renderActive(irAlActual){
   if(primeraVistaActiva){ irAlActual = true; primeraVistaActiva = false; }
 
   const list = document.getElementById('ordersList');
-  const activos = sortPedidos(pedidos.filter(p => !p.entregado && coincide(p)));
+  // En la vista "según fecha entregado" se muestran los pedidos ya entregados, agrupados por el día en que se entregaron
+  const modoIngresos = vistaBase === 'entrega' && vistaModo !== 'lista';
+  const activos = sortPedidos(pedidos.filter(p => (modoIngresos ? p.entregado : !p.entregado) && coincide(p)));
+  if(activos.length === 0 && modoIngresos){
+    sincronizarBarraVista();
+    list.innerHTML = '<div class="empty-msg">Todavía no hay pedidos marcados como entregados.</div>';
+    return;
+  }
   if(activos.length === 0){
     list.innerHTML = busqueda.trim() ? '<div class="empty-msg">Ningún pedido activo coincide con la búsqueda.</div>' : '<div class="empty-msg">No hay pedidos activos. Registra uno arriba.</div>';
     return;
@@ -1254,7 +1313,7 @@ function renderActive(irAlActual){
       <div class="order-dates">
         Recibido: <input type="date" class="inline-date inp-fecha-creacion" value="${p.fechaCreacion || ''}" />
         &middot; Promesa: ${p.fechaPromesa || '-'} ${late ? `<span class="late-tag">&middot; retrasado ${daysLate(p)}d</span>` : ''}<br/>
-        Entrega real: ${p.fechaEntregaReal || 'pendiente'} &middot; Valor: ${fmt(p.monto)} &middot; ${p.cantidad || 0} prenda(s)
+        Entrega real: ${p.entregado ? `<input type="date" class="inline-date inp-fecha-entrega" value="${p.fechaEntregaReal || ''}" title="Día en que se entregó (cuenta el ingreso ese día)" />` : 'pendiente'} &middot; Valor: ${fmt(p.monto)} &middot; ${p.cantidad || 0} prenda(s)
       </div>
       ${(p.items && p.items.length) ? `<div class="order-work"><span class="work-label">Detalle</span>${p.items.map(it => `${it.cant} &times; ${escapeHtml(it.desc || 'Bordado')} <span style="color:var(--ink-soft);">(${fmt(it.val)} c/u)</span>`).join('<br/>')}</div>` : ''}
       ${p.descripcion ? `<div class="order-work"><span class="work-label">Trabajo</span>${escapeHtml(p.descripcion)}</div>` : ''}
@@ -1307,7 +1366,7 @@ function renderActive(irAlActual){
   const hoy = todayStr();
   const grupos = new Map();
   activos.forEach(p => {
-    const fecha = vistaBase === 'promesa' ? p.fechaPromesa : p.fechaCreacion;
+    const fecha = vistaBase === 'promesa' ? p.fechaPromesa : vistaBase === 'entrega' ? p.fechaEntregaReal : p.fechaCreacion;
     const g = infoGrupo(vistaModo, fecha);
     if(!grupos.has(g.key)) grupos.set(g.key, Object.assign({pedidos:[]}, g));
     grupos.get(g.key).pedidos.push(p);
@@ -1323,11 +1382,14 @@ function renderActive(irAlActual){
     const vencido = vistaBase === 'promesa' && g.fin && g.fin < hoy;
     const prendas = g.pedidos.reduce((s,p) => s + (Number(p.cantidad)||0), 0);
     const valor = g.pedidos.reduce((s,p) => s + (Number(p.monto)||0), 0);
+    const cobrado = g.pedidos.reduce((s,p) => s + (Number(p.montoAbonado)||0), 0);
     const chips = (actual ? '<span class="col-chip">Actual</span>' : '') + (vencido ? '<span class="col-chip venc">Vencido</span>' : '');
     return `<section class="col${actual ? ' actual' : ''}" ${actual ? 'data-actual="1"' : ''} style="--c:${color.c}; --cbg:${color.bg};">
       <div class="col-head">
         <div class="col-tit">${escapeHtml(g.label)} ${chips}</div>
-        <div class="col-sub">${g.pedidos.length} pedido(s) &middot; ${prendas} prenda(s) &middot; ${fmt(valor)}</div>
+        <div class="col-sub">${modoIngresos
+          ? `${g.pedidos.length} entregado(s) &middot; ${prendas} prenda(s)<br/><b>Ingreso: ${fmt(valor)}</b> &middot; cobrado ${fmt(cobrado)}${valor - cobrado > 0 ? ` &middot; <span style="color:var(--late)">por cobrar ${fmt(valor - cobrado)}</span>` : ''}`
+          : `${g.pedidos.length} pedido(s) &middot; ${prendas} prenda(s) &middot; ${fmt(valor)}`}</div>
       </div>
       ${sortPedidos(g.pedidos).map(cardHtml).join('')}
     </section>`;
@@ -1395,7 +1457,7 @@ function renderHistory(){
       <div class="hist-row" data-id="${p.id}">
         <span>${escapeHtml(p.cliente)}<br/><span style="color:var(--ink-soft); font-size:11px;">${p.cantidad || 0} prenda(s)${p.facturaElec ? (p.facturaEmitida ? ' &middot; factura electrónica emitida' : ' &middot; <b style="color:var(--late)">falta factura electrónica</b>') : ''}</span></span>
         <span>${escapeHtml(p.recibo || '-')}</span>
-        <span>${p.fechaEntregaReal || '-'}</span>
+        <span><input type="date" class="inline-date inp-fecha-entrega-h" value="${p.fechaEntregaReal || ''}" title="Corrige aquí si se entregó otro día" /></span>
         <span class="hist-amount">${fmt(p.montoAbonado)}${restante(p) > 0 ? `<br/><span style="color:var(--late); font-weight:400; font-size:11px;">resta ${fmt(restante(p))}</span>` : ''}</span>
         <span class="hist-btns">
           ${p.facturaElec && !p.facturaEmitida ? '<button class="hist-undo fac-h" title="Marcar la factura electrónica como emitida">Factura emitida</button>' : ''}
@@ -1408,9 +1470,18 @@ function renderHistory(){
   const total = entregados.reduce((s,p) => s + (Number(p.montoAbonado)||0), 0);
   const totalPrendas = entregados.reduce((s,p) => s + (Number(p.cantidad)||0), 0);
   document.getElementById('histTotal').textContent = fmt(total);
+  document.getElementById('histTotalValor').textContent = fmt(entregados.reduce((s,p) => s + (Number(p.monto)||0), 0));
   document.getElementById('histTotalPrendas').textContent = totalPrendas;
 }
 
+// Cambia el día de entrega de un pedido ya entregado (si se marcó tarde, se corrige aquí y el ingreso pasa a ese día)
+function cambiarFechaEntrega(p, nueva){
+  if(!nueva || nueva === p.fechaEntregaReal) return false;
+  const antes = p.fechaEntregaReal;
+  p.fechaEntregaReal = nueva;
+  logChange(p, `Fecha de entrega: "${antes||'-'}" → "${nueva}"`);
+  return true;
+}
 function render(){
   renderBusquedaInfo();
   renderAlerts();
@@ -1646,6 +1717,9 @@ document.getElementById('ordersList').addEventListener('change', (e) => {
     if(antes !== p.fechaCreacion) logChange(p, `Fecha de recepción: "${antes||'-'}" → "${p.fechaCreacion||'-'}"`);
     savePedidos();
   }
+  if(e.target.classList.contains('inp-fecha-entrega')){
+    if(cambiarFechaEntrega(p, e.target.value)){ render(); savePedidos(); }
+  }
   if(e.target.classList.contains('chk-factura')){
     p.facturaEmitida = e.target.checked;
     logChange(p, p.facturaEmitida ? 'Factura electrónica marcada como emitida.' : 'Factura electrónica marcada como pendiente.');
@@ -1684,6 +1758,12 @@ function moverPipeline(dir){
 document.getElementById('pipeIzq').addEventListener('click', () => moverPipeline(-1));
 document.getElementById('pipeDer').addEventListener('click', () => moverPipeline(1));
 
+document.getElementById('historyList').addEventListener('change', (e) => {
+  if(!e.target.classList.contains('inp-fecha-entrega-h')) return;
+  const row = e.target.closest('.hist-row'); if(!row) return;
+  const p = pedidos.find(x => x.id === row.dataset.id); if(!p) return;
+  if(cambiarFechaEntrega(p, e.target.value)){ render(); savePedidos(); }
+});
 document.getElementById('historyList').addEventListener('click', (e) => {
   const row = e.target.closest('.hist-row');
   if(!row || !row.dataset.id) return;
@@ -1956,11 +2036,12 @@ function renderCotiz(){
   document.getElementById('czCuentaPend').textContent = pend.length ? `(${pend.length}${nToca ? ', ' + nToca + ' para hoy' : ''})` : '';
   box.innerHTML = pend.length ? pend.map(c => `
     <div class="cz-card ${czToca(c) ? 'due' : ''}" data-id="${c.id}">
-      <div class="cz-top"><span class="cz-nom">${escapeHtml(c.cliente)}</span><span><b>${c.total ? fmt(c.total) : ''}</b></span></div>
+      <div class="cz-top"><span class="cz-nom">${c.numero ? `<span class="cz-num">${escapeHtml(c.numero)}</span>` : ''}${escapeHtml(c.cliente)}</span><span><b>${c.total ? fmt(c.total) : ''}</b></span></div>
       <div class="cz-meta">${escapeHtml(c.celular || '')}${c.resumen ? ' &middot; ' + escapeHtml(c.resumen) : ''}</div>
       <div class="cz-state">${czEstadoTxt(c)}</div>
       <div class="cz-acts">
         ${c.celular && c.seg < CZ_ESPERA.length ? `<button type="button" class="cz-wa" data-a="wa">Enviar ${c.seg === 0 ? 'seguimiento' : (c.seg === 1 ? 'segundo mensaje' : '&uacute;ltimo aviso')}</button>` : ''}
+        ${c.formal ? '<button type="button" data-a="pdf">Ver PDF</button>' : ''}
         <button type="button" class="cz-win" data-a="win">Confirm&oacute; &rarr; crear pedido</button>
         <button type="button" data-a="lost">No compr&oacute;</button>
         <button type="button" data-a="del">Borrar</button>
@@ -2005,6 +2086,7 @@ function renderCotiz(){
     const id = card ? card.dataset.id : b.dataset.id;
     const c = cotizaciones.find(x => x.id === id); if(!c) return;
     const a = b.dataset.a;
+    if(a === 'pdf'){ if(c.formal) imprimirCotizacion(c); return; }
     if(a === 'wa'){
       window.open('https://wa.me/' + czTelefono(c.celular) + '?text=' + encodeURIComponent(czMensaje(c)), '_blank');
       c.seg += 1; c.ultimoContacto = fechaLocal();
@@ -2016,6 +2098,10 @@ function renderCotiz(){
       document.getElementById('fCelular').value = c.celular;
       if(c.total) document.getElementById('fMonto').value = c.total;
       if(c.resumen) document.getElementById('fDescripcion').value = c.resumen;
+      if(c.formal && c.formal.items && c.formal.items.length){
+        document.getElementById('fItemsBox').innerHTML = itemsEditorHtml(c.formal.items);
+        aplicarItemsForm();
+      }
       render();
       document.getElementById('fCliente').scrollIntoView({behavior:'smooth', block:'center'});
       return;
@@ -2077,13 +2163,18 @@ document.getElementById('fRecibo').addEventListener('input', () => {
 });
 
 // ---------- Detalle del pedido (líneas) ----------
+// ¿Ese valor es uno de los precios de la lista para ese servicio? Entonces no es un precio "a mano" y se puede recalcular
+function esPrecioCatalogo(desc, v){
+  const c = catDe(desc);
+  return !!(c && (c.t || []).some(t => Number(t[1]) === Number(v)));
+}
 function itemRowHtml(it){
   it = it || {};
   const c = Number(it.cant) || 0, v = Number(it.val) || 0;
   return `<div class="it-row">
     <input class="it-desc" list="catList" placeholder="Ej. Bordado, Diseño nuevo…" value="${escapeHtml(it.desc || '')}" />
     <input class="it-cant" type="number" min="1" step="1" placeholder="Cant." value="${c || ''}" />
-    <input class="it-val" type="number" min="0" step="1" placeholder="Valor unit." value="${v || ''}" ${v ? 'data-manual="1"' : ''} />
+    <input class="it-val" type="number" min="0" step="1" placeholder="Valor unit." value="${v || ''}" ${v && !esPrecioCatalogo(it.desc, v) ? 'data-manual="1"' : ''} />
     <span class="it-sub">${fmt(c * v)}</span>
     <button type="button" class="it-del" title="Quitar esta línea">&times;</button>
   </div>`;
@@ -2127,6 +2218,8 @@ function lineaCuenta(desc){
   if(c) return catCuenta(c);
   return /bordado|manga/i.test(desc || '');
 }
+// Las camisetas (polo / cuello redondo) se cobran según SU PROPIA cantidad en esa línea, no según el total de bordados
+function esCamiseta(desc){ const c = catDe(desc); return /(^|[^a-záéíóúñ])(polos?|camisetas?|camisas?|cuello redondo|t-?shirts?)([^a-záéíóúñ]|$)/i.test(((c && c.n) || desc || '').trim()); }
 // Reajusta el precio por cantidad de todas las líneas (que no se hayan cambiado a mano) usando el TOTAL de bordados del pedido
 function repreciarItems(box){
   const filas = [...box.querySelectorAll('.it-row')];
@@ -2136,7 +2229,7 @@ function repreciarItems(box){
     const val = r.querySelector('.it-val'); if(val.dataset.manual === '1') return;
     const desc = r.querySelector('.it-desc').value, c = parseFloat(r.querySelector('.it-cant').value) || 0;
     if(!c) return;
-    const q = lineaCuenta(desc) ? Math.max(totalB, c) : c;
+    const q = esCamiseta(desc) ? c : (lineaCuenta(desc) ? Math.max(totalB, c) : c);
     const pr = precioPara(desc, q);
     if(pr != null) val.value = pr;
   });
@@ -2147,7 +2240,7 @@ function recalcItems(box){
   const nota = box.querySelector('.it-mayor');
   if(nota){
     const lineas = [...box.querySelectorAll('.it-row')].filter(r => lineaCuenta(r.querySelector('.it-desc').value) && (parseFloat(r.querySelector('.it-cant').value) || 0) > 0).length;
-    nota.innerHTML = totalB > 0 && lineas > 1 ? `Bordados en este pedido: <b>${totalB}</b>. El precio por cantidad se calcula con este total.` : '';
+    nota.innerHTML = totalB > 0 && lineas > 1 ? `Bordados en este pedido: <b>${totalB}</b>. El precio por cantidad de los bordados y mangas se calcula con este total; las camisetas se cobran según su propia cantidad.` : '';
   }
   let cant = 0, total = 0, n = 0;
   box.querySelectorAll('.it-row').forEach(r => {
@@ -2205,7 +2298,8 @@ function itemsClick(e, box){
     const rows = box.querySelectorAll('.it-row');
     if(rows.length > 1) e.target.closest('.it-row').remove();
     else rows[0].querySelectorAll('input').forEach(i => i.value = '');
-    if(esForm) aplicarItemsForm(); else aplicarItemsEdit(box);
+    if(box.id === 'cfItemsBox') recalcItems(box);
+    else if(esForm) aplicarItemsForm(); else aplicarItemsEdit(box);
     return true;
   }
   return false;
@@ -2235,8 +2329,8 @@ const CAT_DEFAULT = [
   {n:'Cuello redondo + bordado o estampado PC', t:[[1,38000],[6,34000],[12,29000]]},
   {n:'Cuello redondo + bordado PC + estampado espalda', t:[[6,42550],[12,38500]]},
   {n:'Cuello redondo + estampado PC + estampado espalda', t:[[6,41550],[12,36200]]},
-  {n:'Bordado punto corazón 9x9', t:[[1,10000],[6,9000],[12,8500],[24,7500],[36,6900]]},
-  {n:'Mangas', t:[[1,10000],[6,9000],[12,8500],[24,7500],[36,6900]]},
+  {n:'Bordado punto corazón 9x9', t:[[1,10000],[6,9000],[13,8500],[25,7500],[37,6900]]},
+  {n:'Mangas', t:[[1,10000],[6,9000],[13,8500],[25,7500],[37,6900]]},
   {n:'Bordado espalda (hasta 30.000 puntadas)', t:[[1,22000],[12,20000]]},
   {n:'Bordado nombre toalla (máx 20 cm)', t:[[1,18000],[12,15000]]},
   {n:NOMBRE_DISENO, t:[[1,20000]]},
@@ -2287,7 +2381,7 @@ function precioPara(desc, cant){
   return mejor ? precioTier(mejor.c, cant || 1) : null;
 }
 function guardarCatalogo(){
-  try{ Promise.resolve(window.storage.set('catalogo', JSON.stringify({v: CAT_VERSION, m: 1, items: catalogo}))).catch(() => {}); }catch(e){}
+  try{ Promise.resolve(window.storage.set('catalogo', JSON.stringify({v: CAT_VERSION, m: 1, t13: 1, t13b: 1, items: catalogo}))).catch(() => {}); }catch(e){}
 }
 function actualizarDatalist(){
   const dl = document.getElementById('catList');
@@ -2318,8 +2412,19 @@ async function cargarCatalogo(){
         // Agrega "Mangas" una sola vez a catálogos guardados antes de que existiera
         if(!o.m && !catalogo.some(x => /^mangas$/i.test(x.n))){
           const i9 = catalogo.findIndex(x => /^Bordado punto coraz/i.test(x.n));
-          const nuevo = {n:'Mangas', t:[[1,10000],[6,9000],[12,8500],[24,7500],[36,6900]]};
+          const nuevo = {n:'Mangas', t:[[1,10000],[6,9000],[13,8500],[25,7500],[37,6900]]};
           if(i9 >= 0) catalogo.splice(i9 + 1, 0, nuevo); else catalogo.push(nuevo);
+          guardarCatalogo();
+        }
+        // Una sola vez: 8.500 desde 13 hasta 24 bordados (antes desde 12), en 9x9 y Mangas, si no se habían cambiado a mano
+        if(!o.t13b){
+          // Corre los tramos de 12, 24 y 36 a 13, 25 y 37 (aunque los precios se hayan cambiado a mano)
+          const correr = {12: 13, 24: 25, 36: 37};
+          catalogo.forEach(x => {
+            if(/bordado punto coraz.*9\s*x\s*9/i.test(x.n) || /^mangas$/i.test((x.n || '').trim())){
+              x.t = (x.t || []).map(t => [correr[t[0]] || t[0], t[1]]).sort((a, b) => a[0] - b[0]);
+            }
+          });
           guardarCatalogo();
         }
       }
@@ -2364,9 +2469,15 @@ function itemAuto(e){
   const row = e.target.closest('.it-row');
   if(!row) return;
   const val = row.querySelector('.it-val'), cant = row.querySelector('.it-cant'), desc = row.querySelector('.it-desc');
-  if(e.target.classList.contains('it-val')){ val.dataset.manual = e.target.value ? '1' : ''; return; }
+  if(e.target.classList.contains('it-val')){
+    // Escribir un precio lo deja fijo; borrarlo vuelve al precio de la lista
+    if(e.target.value){ val.dataset.manual = '1'; return; }
+    val.dataset.manual = '';
+  }
+  // Al cambiar el servicio, vuelve a tomar el precio de la lista
+  if(e.target.classList.contains('it-desc')) val.dataset.manual = '';
   if(val.dataset.manual === '1') return;
-  if(!e.target.classList.contains('it-desc') && !e.target.classList.contains('it-cant')) return;
+  if(!e.target.classList.contains('it-desc') && !e.target.classList.contains('it-cant') && !e.target.classList.contains('it-val')) return;
   const p = precioPara(desc.value, parseFloat(cant.value) || 1);
   if(p != null){
     val.value = p;
@@ -2957,6 +3068,139 @@ function imprimirOrden(p){
     .then(() => setTimeout(lanzar, 150));
   setTimeout(limpiar, 300000);
 }
+
+// =====================================================================
+//  COTIZACIÓN FORMAL: datos del cliente, detalle con precios, condiciones y PDF
+// =====================================================================
+const CF_CAMPOS = ['cfTipo','cfDoc','cfNombre','cfContacto','cfCel','cfCorreo','cfDir','cfCiudad','cfValidez','cfEntrega','cfPago','cfObs'];
+function cfSiguienteNumero(){
+  const max = cotizaciones.reduce((m, c) => { const n = parseInt(String(c.numero || '').replace(/\D/g, '')) || 0; return Math.max(m, n); }, 0);
+  return 'COT-' + String(max + 1).padStart(4, '0');
+}
+function cfLimpiar(){
+  CF_CAMPOS.forEach(i => { const el = document.getElementById(i); if(el) el.value = ''; });
+  document.getElementById('cfTipo').value = 'NIT';
+  document.getElementById('cfValidez').value = 15;
+  document.getElementById('cfItemsBox').innerHTML = itemsEditorHtml([]);
+  document.getElementById('cfError').style.display = 'none';
+}
+(function iniciarCotizFormal(){
+  const box = document.getElementById('cfItemsBox');
+  if(!box) return;
+  box.innerHTML = itemsEditorHtml([]);
+  box.addEventListener('input', (e) => { if(e.target.closest('.it-row')){ itemAuto(e); recalcItems(box); } });
+  box.addEventListener('click', (e) => { if(itemsClick(e, box)) recalcItems(box); });
+  document.getElementById('cfLimpiar').addEventListener('click', cfLimpiar);
+  document.getElementById('cfGenerar').addEventListener('click', () => {
+    const v = (i) => document.getElementById(i).value.trim();
+    const items = leerItems(box).filter(it => it.desc && it.cant > 0);
+    const err = document.getElementById('cfError');
+    if(!v('cfNombre') || !items.length){ err.style.display = 'block'; return; }
+    err.style.display = 'none';
+    const total = items.reduce((s, it) => s + it.cant * it.val, 0);
+    const formal = {tipoDoc: v('cfTipo'), doc: v('cfDoc'), nombre: v('cfNombre'), contacto: v('cfContacto'), cel: v('cfCel'), correo: v('cfCorreo'),
+      dir: v('cfDir'), ciudad: v('cfCiudad'), validez: parseInt(v('cfValidez')) || 15, entrega: v('cfEntrega'), pago: v('cfPago'), obs: v('cfObs'), items};
+    const c = {
+      id: uid(), numero: cfSiguienteNumero(), cliente: formal.nombre, celular: formal.cel, total,
+      resumen: items.map(it => it.cant + ' ' + it.desc).join(', ').slice(0, 140),
+      fecha: fechaLocal(), ultimoContacto: fechaLocal(), seg: 0, estado: 'pendiente', formal
+    };
+    cotizaciones.push(c);
+    guardarCotiz(); render();
+    imprimirCotizacion(c);
+    cfLimpiar();
+  });
+})();
+function sumarDias(str, n){ const d = new Date(str + 'T00:00:00'); d.setDate(d.getDate() + n); return fechaLocal(d); }
+function cotizacionHtml(c){
+  const f = c.formal || {}, e = (x) => escapeHtml(x == null ? '' : String(x));
+  const logo = (document.querySelector('.brand-logo') || {}).src || '';
+  const items = f.items || [];
+  const total = items.reduce((s, it) => s + (Number(it.cant) || 0) * (Number(it.val) || 0), 0);
+  const filas = items.map(it => `<tr><td class="c">${e(it.cant)}</td><td>${e(it.desc)}</td><td class="r">${fmt(it.val)}</td><td class="r">${fmt((Number(it.cant)||0) * (Number(it.val)||0))}</td></tr>`).join('');
+  const dato = (l, val) => val ? `<div class="d"><span>${l}</span><b>${e(val)}</b></div>` : '';
+  const cond = (l, val) => val ? `<div class="cd"><b>${l}:</b> ${e(val)}</div>` : '';
+  const tipos = {NIT:'NIT', CC:'C.C.', CE:'C.E.', PPT:'PPT', Pasaporte:'Pasaporte', TI:'T.I.', Otro:'Documento'};
+  return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Cotización ${e(c.numero)} - ${e(f.nombre)}</title>
+<style>
+  @page{size:letter; margin:12mm 14mm;}
+  *{box-sizing:border-box;}
+  body{font-family:Arial,Helvetica,sans-serif; color:#111; font-size:12.5px; margin:0; -webkit-print-color-adjust:exact; print-color-adjust:exact;}
+  .hdr{display:flex; justify-content:space-between; align-items:flex-start; border-bottom:2px solid #111; padding-bottom:8px;}
+  .logo{position:relative; width:80mm; height:28mm; overflow:hidden;}
+  .logo img{position:absolute; display:block; width:87mm; height:auto; left:-3.5mm; top:-15.5mm;}
+  .emp{font-size:11px; line-height:1.5; margin-top:2px;}
+  .der{text-align:right;}
+  .pill{display:inline-block; background:#1d1d1d; color:#fff; border-radius:14px; padding:6px 18px; font-weight:bold; font-size:14px; letter-spacing:.08em;}
+  .no{margin-top:6px; font-size:16px; font-weight:bold; color:#b0262b;}
+  .fe{font-size:12px; margin-top:4px;}
+  h4{margin:14px 0 6px; font-size:12px; text-transform:uppercase; letter-spacing:.05em;}
+  .cli{display:grid; grid-template-columns:1fr 1fr; gap:4px 18px; border:1.2px solid #111; border-radius:8px; padding:8px 12px;}
+  .d span{display:inline-block; min-width:150px; color:#444;} .d b{font-weight:bold;}
+  table{width:100%; border-collapse:collapse; margin-top:4px;}
+  th{background:#1d1d1d; color:#fff; font-size:11px; text-transform:uppercase; padding:6px; text-align:left;}
+  td{border-bottom:1px solid #bbb; padding:6px; font-size:12.5px;}
+  .c{text-align:center;} .r{text-align:right;}
+  tfoot td{border:0; font-weight:bold; font-size:14px; padding-top:8px;}
+  .cd{margin:3px 0; line-height:1.45;}
+  .obs{white-space:pre-wrap;}
+  .pie{margin-top:22px; text-align:center; border:1.5px solid #111; border-radius:8px; padding:7px 10px; font-size:11px;}
+  .pie b{display:block; font-size:12.5px; letter-spacing:.04em;}
+  .firma{margin-top:40px; width:60mm; border-top:1px solid #111; padding-top:4px; font-size:11px;}
+</style></head><body>
+  <div class="hdr">
+    <div>
+      <div class="logo">${logo ? `<img src="${logo}" alt="Roraima">` : '<b style="font-size:24px">RORAIMA</b>'}</div>
+      <div class="emp"><b>${e(NEGOCIO.nombre)}</b>${NEGOCIO.nit ? ' &middot; NIT/C.C. ' + e(NEGOCIO.nit) : ''}<br>${e(NEGOCIO.direccion)}<br>Tel./WhatsApp ${e(NEGOCIO.telefono)} &middot; ${e(NEGOCIO.web)}</div>
+    </div>
+    <div class="der">
+      <span class="pill">COTIZACI&Oacute;N</span>
+      <div class="no">N&ordm; ${e(c.numero)}</div>
+      <div class="fe">Fecha: <b>${e(fmtCorta(c.fecha))}</b></div>
+      <div class="fe">V&aacute;lida hasta: <b>${e(fmtCorta(sumarDias(c.fecha, f.validez || 15)))}</b></div>
+    </div>
+  </div>
+  <h4>Cliente</h4>
+  <div class="cli">
+    ${dato('Nombre / razón social:', f.nombre)}
+    ${dato((tipos[f.tipoDoc] || 'Documento') + ':', f.doc)}
+    ${dato('Contacto:', f.contacto)}
+    ${dato('Celular:', f.cel)}
+    ${dato('Correo:', f.correo)}
+    ${dato('Dirección:', f.dir)}
+    ${dato('Ciudad:', f.ciudad)}
+  </div>
+  <h4>Detalle</h4>
+  <table>
+    <thead><tr><th style="width:60px;" class="c">Cant.</th><th>Descripci&oacute;n</th><th style="width:110px;" class="r">Valor unitario</th><th style="width:120px;" class="r">Total</th></tr></thead>
+    <tbody>${filas}</tbody>
+    <tfoot><tr><td></td><td></td><td class="r">TOTAL</td><td class="r">${fmt(total)}</td></tr></tfoot>
+  </table>
+  <h4>Condiciones</h4>
+  ${cond('Validez de la oferta', (f.validez || 15) + ' días calendario')}
+  ${cond('Tiempo de entrega', f.entrega)}
+  ${cond('Forma de pago', f.pago)}
+  ${f.obs ? `<div class="cd obs"><b>Observaciones:</b> ${e(f.obs)}</div>` : ''}
+  <div class="firma">${e(NEGOCIO.nombre)}</div>
+  <div class="pie"><b>COTIZACI&Oacute;N &mdash; NO ES FACTURA</b>Este documento es una oferta de precios y no tiene validez fiscal.</div>
+</body></html>`;
+}
+function imprimirDocumento(html, titulo){
+  const tituloAnterior = document.title;
+  document.title = titulo;
+  const f = document.createElement('iframe');
+  f.setAttribute('aria-hidden', 'true');
+  f.style.cssText = 'position:fixed; right:0; bottom:0; width:0; height:0; border:0; visibility:hidden;';
+  document.body.appendChild(f);
+  const doc = f.contentDocument;
+  doc.open(); doc.write(html); doc.close();
+  let limpio = false;
+  const limpiar = () => { if(limpio) return; limpio = true; document.title = tituloAnterior; setTimeout(() => f.remove(), 500); };
+  const lanzar = () => { try{ f.contentWindow.addEventListener('afterprint', limpiar); f.contentWindow.focus(); f.contentWindow.print(); }catch(e){ console.error(e); limpiar(); } };
+  Promise.all([...doc.images].map(i => (i.decode ? i.decode().catch(() => {}) : Promise.resolve()))).then(() => setTimeout(lanzar, 150));
+  setTimeout(limpiar, 300000);
+}
+function imprimirCotizacion(c){ imprimirDocumento(cotizacionHtml(c), 'Cotizacion ' + c.numero + ' - ' + c.cliente); }
 
 loadAll();
 </script>
